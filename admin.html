@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Proprietário — Kauã Studios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos-admin.css">
+</head>
+<body>
+
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <div class="lc-mark">K</div>
+    <h1>Painel do proprietário</h1>
+    <p>Acesso restrito. Digite a senha para ver os agendamentos e pedidos das três unidades.</p>
+    <input type="password" id="passwordInput" placeholder="Senha de acesso">
+    <button id="loginBtn">Entrar</button>
+    <div class="login-msg" id="loginMsg"></div>
+    <div class="login-hint">Demonstração — senha: kaua2026</div>
+  </div>
+</div>
+
+<div class="dash" id="dash">
+  <div class="dash-header">
+    <div>
+      <div class="dh-title">Painel do proprietário</div>
+      <div class="dh-sub">Barbearia · Tatuagem · Loja — visão geral</div>
+    </div>
+    <button class="btn-logout" id="logoutBtn">Sair</button>
+  </div>
+
+  <div class="dash-body">
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="barbearia">Barbearia</button>
+      <button class="tab-btn" data-tab="tatuagem">Tatuagem</button>
+      <button class="tab-btn" data-tab="loja">Loja</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-barbearia">
+      <div class="rec-list" id="listBarbearia"></div>
+    </div>
+    <div class="tab-panel" id="panel-tatuagem">
+      <div class="rec-list" id="listTatuagem"></div>
+    </div>
+    <div class="tab-panel" id="panel-loja">
+      <div class="rec-list" id="listLoja"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const ADMIN_PASSWORD = 'kaua2026'; // demonstração — troque por autenticação real em produção
+
+  const BARBER_SERVICES = {
+    corte:'Corte de cabelo', barba:'Barba', combo:'Corte + Barba', sobrancelha:'Sobrancelha na navalha'
+  };
+  const TATTOO_SIZES = {
+    pequena:'Pequena (até 10cm)', media:'Média (10 a 20cm)', grande:'Grande (20 a 30cm)', fechamento:'Fechamento'
+  };
+  const TATTOO_STYLES = {
+    'fine-line':'Fine Line', 'blackwork':'Blackwork', 'realismo':'Realismo', 'old-school':'Old School'
+  };
+
+  const money = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+
+  // ---- storage resiliente ----
+  let useFallbackStorage = (typeof window.storage === 'undefined');
+  let memoryStore = {};
+  async function storageGet(key, shared){
+    if(useFallbackStorage) return memoryStore[key] !== undefined ? { key, value: memoryStore[key], shared } : null;
+    try{ return await window.storage.get(key, shared); }catch(e){ return null; }
+  }
+  async function storageSet(key, value, shared){
+    if(useFallbackStorage){ memoryStore[key]=value; return {key,value,shared}; }
+    try{
+      const res = await window.storage.set(key, value, shared);
+      if(!res) throw new Error('vazio');
+      return res;
+    }catch(e){
+      console.error('Falha ao salvar, usando memória da sessão:', e);
+      useFallbackStorage = true; memoryStore[key]=value;
+      return {key,value,shared};
+    }
+  }
+  async function loadJSON(key, fallback){
+    const res = await storageGet(key, true);
+    try{ return res && res.value ? JSON.parse(res.value) : fallback; }catch(e){ return fallback; }
+  }
+
+  // ---- login ----
+  const loginWrap = document.getElementById('loginWrap');
+  const dash = document.getElementById('dash');
+  const loginMsg = document.getElementById('loginMsg');
+  const passwordInput = document.getElementById('passwordInput');
+
+  function tryLogin(){
+    if(passwordInput.value === ADMIN_PASSWORD){
+      loginWrap.style.display = 'none';
+      dash.classList.add('open');
+      loadDashboard();
+    }else{
+      loginMsg.textContent = 'Senha incorreta.';
+    }
+  }
+  document.getElementById('loginBtn').addEventListener('click', tryLogin);
+  passwordInput.addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+  document.getElementById('logoutBtn').addEventListener('click', ()=>{
+    dash.classList.remove('open');
+    loginWrap.style.display = 'flex';
+    passwordInput.value = '';
+    loginMsg.textContent = '';
+  });
+
+  // ---- tabs ----
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ---- data loading ----
+  async function loadDashboard(){
+    const [appointments, tattooAppointments, storeOrders] = await Promise.all([
+      loadJSON('appointments', {}),
+      loadJSON('tattoo_appointments', {}),
+      loadJSON('store_orders', [])
+    ]);
+
+    const barberList = [];
+    Object.keys(appointments).forEach(dateKey=>{
+      (appointments[dateKey]||[]).forEach(entry=>barberList.push({dateKey, entry}));
+    });
+    barberList.sort((a,b)=>(a.dateKey+a.entry.time).localeCompare(b.dateKey+b.entry.time));
+
+    const tattooList = [];
+    Object.keys(tattooAppointments).forEach(dateKey=>{
+      (tattooAppointments[dateKey]||[]).forEach(entry=>tattooList.push({dateKey, entry}));
+    });
+    tattooList.sort((a,b)=>(a.dateKey+a.entry.time).localeCompare(b.dateKey+b.entry.time));
+
+    const orderList = storeOrders.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+
+    renderStats(barberList, tattooList, orderList);
+    renderBarbearia(barberList, appointments);
+    renderTatuagem(tattooList, tattooAppointments);
+    renderLoja(orderList, storeOrders);
+  }
+
+  function renderStats(barberList, tattooList, orderList){
+    const barberRevenue = barberList.reduce((s,i)=>s+(i.entry.total||0),0);
+    const tattooRevenue = tattooList.reduce((s,i)=>s+(i.entry.deposit||0),0);
+    const storeRevenue = orderList.reduce((s,o)=>s+(o.total||0),0);
+    const totalRevenue = barberRevenue + tattooRevenue + storeRevenue;
+
+    const stats = [
+      { label:'Agendamentos · Barbearia', value:barberList.length, cls:'brass' },
+      { label:'Agendamentos · Tatuagem', value:tattooList.length, cls:'red' },
+      { label:'Pedidos · Loja', value:orderList.length, cls:'orange' },
+      { label:'Receita simulada total', value:money(totalRevenue), cls:'green' },
+    ];
+    const grid = document.getElementById('statGrid');
+    grid.innerHTML = stats.map(s=>`
+      <div class="stat-card ${s.cls}">
+        <div class="st-label">${s.label}</div>
+        <div class="st-value">${s.value}</div>
+      </div>`).join('');
+  }
+
+  function fmtDateKey(dateKey){
+    const [y,m,d] = dateKey.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function renderBarbearia(list, fullData){
+    const el = document.getElementById('listBarbearia');
+    if(list.length===0){ el.innerHTML = '<div class="empty-note">Nenhum agendamento ainda.</div>'; return; }
+    el.innerHTML='';
+    list.forEach(({dateKey, entry})=>{
+      const serviceNames = (entry.serviceIds||[]).map(id=>BARBER_SERVICES[id]||id).join(', ');
+      const card = document.createElement('div');
+      card.className = 'rec-card';
+      card.innerHTML = `
+        <div class="rec-main">
+          <div class="rc-top">${entry.name} · ${fmtDateKey(dateKey)} às ${entry.time}</div>
+          <div class="rc-mid">${serviceNames}</div>
+          <div class="rc-bottom">${entry.phone} · #${entry.ticketId}</div>
+        </div>
+        <div class="rec-right">
+          <span class="rec-badge">✓ Pago</span>
+          <span class="rc-price">${money(entry.total)}</span>
+          <button class="btn-remove">Remover</button>
+        </div>`;
+      card.querySelector('.btn-remove').addEventListener('click', async ()=>{
+        if(!confirm('Remover este agendamento?')) return;
+        fullData[dateKey] = (fullData[dateKey]||[]).filter(a=>a.ticketId!==entry.ticketId);
+        await storageSet('appointments', JSON.stringify(fullData), true);
+        loadDashboard();
+      });
+      el.appendChild(card);
+    });
+  }
+
+  function renderTatuagem(list, fullData){
+    const el = document.getElementById('listTatuagem');
+    if(list.length===0){ el.innerHTML = '<div class="empty-note">Nenhum agendamento ainda.</div>'; return; }
+    el.innerHTML='';
+    list.forEach(({dateKey, entry})=>{
+      const card = document.createElement('div');
+      card.className = 'rec-card tatuagem';
+      card.innerHTML = `
+        <div class="rec-main">
+          <div class="rc-top">${entry.name} · ${fmtDateKey(dateKey)} às ${entry.time}</div>
+          <div class="rc-mid">${TATTOO_STYLES[entry.style]||entry.style} · ${TATTOO_SIZES[entry.size]||entry.size}</div>
+          <div class="rc-bottom">${entry.place || ''}</div>
+          <div class="rc-bottom">${entry.phone} · #${entry.ticketId}</div>
+        </div>
+        <div class="rec-right">
+          <span class="rec-badge">✓ Sinal pago</span>
+          <span class="rc-price">${money(entry.deposit)}</span>
+          <button class="btn-remove">Remover</button>
+        </div>`;
+      card.querySelector('.btn-remove').addEventListener('click', async ()=>{
+        if(!confirm('Remover este agendamento?')) return;
+        fullData[dateKey] = (fullData[dateKey]||[]).filter(a=>a.ticketId!==entry.ticketId);
+        await storageSet('tattoo_appointments', JSON.stringify(fullData), true);
+        loadDashboard();
+      });
+      el.appendChild(card);
+    });
+  }
+
+  function renderLoja(list, fullList){
+    const el = document.getElementById('listLoja');
+    if(list.length===0){ el.innerHTML = '<div class="empty-note">Nenhum pedido ainda.</div>'; return; }
+    el.innerHTML='';
+    list.forEach(order=>{
+      const itemsTxt = (order.items||[]).map(i=>`${i.name} (${i.size}) x${i.qty}`).join(', ');
+      const dateTxt = order.createdAt ? new Date(order.createdAt).toLocaleDateString('pt-BR') : '';
+      const card = document.createElement('div');
+      card.className = 'rec-card loja';
+      card.innerHTML = `
+        <div class="rec-main">
+          <div class="rc-top">${order.name} · ${dateTxt}</div>
+          <div class="rc-mid">${itemsTxt}</div>
+          <div class="rc-bottom">${order.phone} · ${order.address}, ${order.city} · #${order.orderId}</div>
+        </div>
+        <div class="rec-right">
+          <span class="rec-badge">✓ Pago</span>
+          <span class="rc-price">${money(order.total)}</span>
+          <button class="btn-remove">Remover</button>
+        </div>`;
+      card.querySelector('.btn-remove').addEventListener('click', async ()=>{
+        if(!confirm('Remover este pedido?')) return;
+        const updated = fullList.filter(o=>o.orderId!==order.orderId);
+        await storageSet('store_orders', JSON.stringify(updated), true);
+        loadDashboard();
+      });
+      el.appendChild(card);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

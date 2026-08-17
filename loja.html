@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kauã Store — Loja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos-studio-bar.css">
+<link rel="stylesheet" href="estilos-loja.css">
+</head>
+<body>
+
+<div class="studio-bar">
+  <a href="index.html">Kauã Studios</a>
+  <span class="sep">·</span>
+  <a href="barbearia.html">Barbearia</a>
+  <span class="sep">·</span>
+  <a href="tatuagem.html">Tatuagem</a>
+  <span class="sep">·</span>
+  <span class="current">Loja</span>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">K</div>
+    <span class="brand-name">KAUÃ STORE</span>
+  </div>
+  <nav>
+    <a href="#produtos">Produtos</a>
+    <button class="cart-btn" id="openCartBtn">
+      Carrinho
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">Streetwear · Edição própria</div>
+  <h1>VISTA A<br><span>ATITUDE</span></h1>
+  <p>Peças autorais do estúdio, feitas pra quem não passa despercebido. Estampas limitadas, caimento streetwear.</p>
+  <a href="#produtos" class="btn-primary">Ver produtos</a>
+</section>
+
+<section class="products" id="produtos">
+  <div class="section-head">
+    <div class="section-eyebrow">Coleção atual</div>
+    <h2 class="section-title">Produtos</h2>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<footer>
+  <div class="foot-block">
+    <h4>Kauã Store</h4>
+    <p>Rua das Tesouras, 123 — loja térrea<br>Centro — Joinville, SC</p>
+  </div>
+  <div class="foot-block">
+    <h4>Entrega</h4>
+    <p>Envio para todo o Brasil<br>Retirada na loja disponível</p>
+  </div>
+  <div class="foot-block">
+    <h4>Contato</h4>
+    <p><a href="#">@kauastore</a><br>(47) 90000-0002</p>
+  </div>
+</footer>
+<div class="foot-bottom">KAUÃ STORE — LOJA ONLINE</div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3>Seu carrinho</h3>
+    <button class="cart-close" id="closeCartBtn">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total-row"><span>Total</span><span id="cartTotal">R$ 0,00</span></div>
+    <button class="btn-checkout" id="checkoutBtn" disabled>Finalizar compra</button>
+  </div>
+</div>
+
+<!-- CHECKOUT OVERLAY -->
+<div class="overlay" id="checkoutOverlay">
+  <div class="pay-card">
+    <div class="pay-head">
+      <h3>Finalizar compra</h3>
+      <button class="pay-close" id="checkoutCloseBtn">✕</button>
+    </div>
+    <div class="pay-body">
+      <div class="pay-summary-mini"><span>Itens no carrinho</span><span id="coItemCount"></span></div>
+
+      <div class="field"><label for="coName">Nome completo</label><input type="text" id="coName" placeholder="Seu nome"></div>
+      <div class="form-row-2">
+        <div class="field"><label for="coPhone">Telefone</label><input type="tel" id="coPhone" placeholder="(47) 90000-0000"></div>
+        <div class="field"><label for="coCep">CEP</label><input type="text" id="coCep" placeholder="00000-000"></div>
+      </div>
+      <div class="field"><label for="coAddress">Endereço</label><input type="text" id="coAddress" placeholder="Rua, número, bairro"></div>
+      <div class="field"><label for="coCity">Cidade</label><input type="text" id="coCity" placeholder="Sua cidade"></div>
+
+      <div class="pay-tabs">
+        <div class="pay-tab active" data-method="pix">Pix</div>
+        <div class="pay-tab" data-method="card">Cartão</div>
+      </div>
+
+      <div class="pix-box" id="pixBox">
+        <div class="pix-qr"></div>
+        <p>Escaneie o QR code ou copie o código abaixo</p>
+        <div class="pix-code">00020126580014BR.GOV.BCB.PIX0136SIMULADO-KAUA-STORE5204000053039865802BR5913KAUA STORE6009JOINVILLE62070503***6304IJKL</div>
+      </div>
+      <div class="card-fields" id="cardFields">
+        <div class="field"><label for="cardNumber">Número do cartão</label><input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19"></div>
+        <div class="form-row-2">
+          <div class="field"><label for="cardExpiry">Validade</label><input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5"></div>
+          <div class="field"><label for="cardCvv">CVV</label><input type="text" id="cardCvv" placeholder="000" maxlength="3"></div>
+        </div>
+        <div class="field"><label for="cardName">Nome impresso no cartão</label><input type="text" id="cardName" placeholder="Nome como está no cartão"></div>
+      </div>
+
+      <div class="pay-summary-mini"><span>Total do pedido</span><span id="coTotal"></span></div>
+      <button class="btn-pay" id="payBtn">Confirmar pedido</button>
+      <div class="form-msg" id="checkoutMsg"></div>
+      <div class="pay-note">Pagamento simulado — nenhuma cobrança real é feita.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER TICKET -->
+<div class="overlay" id="ticketOverlay">
+  <div class="ticket">
+    <div class="ticket-head">
+      <span class="tk-title">Pedido confirmado</span>
+      <span class="tk-id" id="tkId"></span>
+    </div>
+    <div class="ticket-body" id="tkItems"></div>
+    <div class="ticket-body" style="padding-top:0;">
+      <div class="tk-total-row"><span>Total pago</span><span id="tkTotal"></span></div>
+    </div>
+    <span class="tk-paid">✓ Pagamento simulado confirmado</span>
+    <div class="ticket-foot">
+      <button class="btn-close-ticket" id="closeTicketBtn">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const PRODUCTS = [
+    { id:'camiseta-preta', name:'Camiseta Oversized Preta', cat:'Camisetas', price:89.90, color:'#1a1a1a', sizes:['P','M','G','GG'] },
+    { id:'moletom-off', name:'Moletom Canguru Off-White', cat:'Moletons', price:189.90, color:'#cfc7b0', sizes:['P','M','G','GG'] },
+    { id:'bone-trucker', name:'Boné Trucker Preto', cat:'Acessórios', price:69.90, color:'#26261f', sizes:['Único'] },
+    { id:'jaqueta-corta-vento', name:'Jaqueta Corta-Vento', cat:'Jaquetas', price:219.90, color:'#33413a', sizes:['P','M','G','GG'] },
+    { id:'camiseta-studio', name:'Camiseta Estampada Studio', cat:'Camisetas', price:99.90, color:'#7a2f2f', sizes:['P','M','G','GG'] },
+    { id:'calca-cargo', name:'Calça Cargo Bege', cat:'Calças', price:179.90, color:'#a99568', sizes:['38','40','42','44'] },
+  ];
+
+  const money = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+
+  // ---- render product grid ----
+  const grid = document.getElementById('productGrid');
+  PRODUCTS.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    const sizeOptions = p.sizes.map(s=>`<option value="${s}">${s}</option>`).join('');
+    card.innerHTML = `
+      <div class="product-swatch" style="background:${p.color};">${p.cat}</div>
+      <div class="product-info">
+        <span class="p-cat">${p.cat}</span>
+        <h3>${p.name}</h3>
+        <span class="p-price">${money(p.price)}</span>
+        <div class="product-controls">
+          <select class="size-select">${sizeOptions}</select>
+          <button class="btn-add">Adicionar</button>
+        </div>
+      </div>`;
+    const btn = card.querySelector('.btn-add');
+    const sizeSelect = card.querySelector('.size-select');
+    btn.addEventListener('click', ()=>{
+      addToCart(p, sizeSelect.value);
+      btn.textContent = 'Adicionado ✓';
+      btn.classList.add('added');
+      setTimeout(()=>{ btn.textContent='Adicionar'; btn.classList.remove('added'); }, 900);
+    });
+    grid.appendChild(card);
+  });
+
+  // ---- storage resiliente (para o proprietário poder ver os pedidos) ----
+  const STORAGE_KEY = 'store_orders';
+  let useFallbackStorage = (typeof window.storage === 'undefined');
+  let memoryStore = {};
+  async function storageGet(key, shared){
+    if(useFallbackStorage) return memoryStore[key] !== undefined ? { key, value: memoryStore[key], shared } : null;
+    try{ return await window.storage.get(key, shared); }catch(e){ return null; }
+  }
+  async function storageSet(key, value, shared){
+    if(useFallbackStorage){ memoryStore[key]=value; return {key,value,shared}; }
+    try{
+      const res = await window.storage.set(key, value, shared);
+      if(!res) throw new Error('vazio');
+      return res;
+    }catch(e){
+      console.error('Falha ao salvar, usando memória da sessão:', e);
+      useFallbackStorage = true; memoryStore[key]=value;
+      return {key,value,shared};
+    }
+  }
+  async function loadOrders(){
+    const res = await storageGet(STORAGE_KEY, true);
+    try{ return res && res.value ? JSON.parse(res.value) : []; }catch(e){ return []; }
+  }
+  async function persistOrders(orders){ await storageSet(STORAGE_KEY, JSON.stringify(orders), true); }
+
+  // ---- cart state (memória da sessão) ----
+  let cart = []; // { productId, name, price, color, size, qty }
+
+  function addToCart(product, size){
+    const existing = cart.find(i=>i.productId===product.id && i.size===size);
+    if(existing){ existing.qty += 1; }
+    else{ cart.push({ productId:product.id, name:product.name, price:product.price, color:product.color, size, qty:1 }); }
+    renderCart();
+  }
+  function changeQty(index, delta){
+    cart[index].qty += delta;
+    if(cart[index].qty <= 0) cart.splice(index,1);
+    renderCart();
+  }
+  function removeItem(index){ cart.splice(index,1); renderCart(); }
+  function cartTotal(){ return cart.reduce((sum,i)=>sum+i.price*i.qty,0); }
+  function cartCount(){ return cart.reduce((sum,i)=>sum+i.qty,0); }
+
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartCountEl = document.getElementById('cartCount');
+  const cartTotalEl = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  function renderCart(){
+    cartCountEl.textContent = cartCount();
+    cartTotalEl.textContent = money(cartTotal());
+    checkoutBtn.disabled = cart.length === 0;
+
+    if(cart.length === 0){
+      cartItemsEl.innerHTML = '<div class="cart-empty">Seu carrinho está vazio.</div>';
+      return;
+    }
+    cartItemsEl.innerHTML = '';
+    cart.forEach((item, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      row.innerHTML = `
+        <div class="ci-swatch" style="background:${item.color};"></div>
+        <div class="ci-info">
+          <div class="ci-name">${item.name}</div>
+          <div class="ci-meta">Tamanho ${item.size} · ${money(item.price)}</div>
+          <div class="ci-qty">
+            <button class="qty-minus">−</button>
+            <span>${item.qty}</span>
+            <button class="qty-plus">+</button>
+          </div>
+          <button class="ci-remove">Remover</button>
+        </div>
+        <div class="ci-price">${money(item.price*item.qty)}</div>`;
+      row.querySelector('.qty-minus').addEventListener('click', ()=>changeQty(idx,-1));
+      row.querySelector('.qty-plus').addEventListener('click', ()=>changeQty(idx,1));
+      row.querySelector('.ci-remove').addEventListener('click', ()=>removeItem(idx));
+      cartItemsEl.appendChild(row);
+    });
+  }
+  renderCart();
+
+  // ---- cart drawer open/close ----
+  const cartDrawer = document.getElementById('cartDrawer');
+  const cartOverlay = document.getElementById('cartOverlay');
+  function openCart(){ cartDrawer.classList.add('open'); cartOverlay.classList.add('open'); }
+  function closeCart(){ cartDrawer.classList.remove('open'); cartOverlay.classList.remove('open'); }
+  document.getElementById('openCartBtn').addEventListener('click', openCart);
+  document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+  cartOverlay.addEventListener('click', closeCart);
+
+  // ---- checkout overlay ----
+  const checkoutOverlay = document.getElementById('checkoutOverlay');
+  const checkoutMsg = document.getElementById('checkoutMsg');
+  let payMethod = 'pix';
+
+  checkoutBtn.addEventListener('click', ()=>{
+    if(cart.length===0) return;
+    document.getElementById('coItemCount').textContent = cartCount() + ' item(ns)';
+    document.getElementById('coTotal').textContent = money(cartTotal());
+    checkoutMsg.textContent = '';
+    closeCart();
+    checkoutOverlay.classList.add('open');
+  });
+  document.getElementById('checkoutCloseBtn').addEventListener('click', ()=>checkoutOverlay.classList.remove('open'));
+  checkoutOverlay.addEventListener('click', (e)=>{ if(e.target===checkoutOverlay) checkoutOverlay.classList.remove('open'); });
+
+  document.querySelectorAll('.pay-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.pay-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active'); payMethod = tab.dataset.method;
+      document.getElementById('pixBox').style.display = payMethod==='pix' ? 'block':'none';
+      document.getElementById('cardFields').classList.toggle('active', payMethod==='card');
+    });
+  });
+
+  const payBtn = document.getElementById('payBtn');
+  payBtn.addEventListener('click', ()=>{
+    const name = document.getElementById('coName').value.trim();
+    const phone = document.getElementById('coPhone').value.trim();
+    const cep = document.getElementById('coCep').value.trim();
+    const address = document.getElementById('coAddress').value.trim();
+    const city = document.getElementById('coCity').value.trim();
+    if(!name || !phone || !cep || !address || !city){
+      checkoutMsg.textContent = 'Preencha todos os dados de entrega.';
+      return;
+    }
+    if(payMethod==='card'){
+      const num=document.getElementById('cardNumber').value.trim();
+      const exp=document.getElementById('cardExpiry').value.trim();
+      const cvv=document.getElementById('cardCvv').value.trim();
+      const nm=document.getElementById('cardName').value.trim();
+      if(!num||!exp||!cvv||!nm){ checkoutMsg.textContent='Preencha os dados do cartão (simulado).'; return; }
+    }
+    checkoutMsg.textContent = '';
+    payBtn.disabled = true;
+    payBtn.textContent = 'Processando pagamento...';
+
+    setTimeout(()=>{
+      finalizeOrder({ name, phone, cep, address, city });
+      payBtn.disabled = false;
+      payBtn.textContent = 'Confirmar pedido';
+    }, 1400);
+  });
+
+  const ticketOverlay = document.getElementById('ticketOverlay');
+  async function finalizeOrder(shipping){
+    const orderId = 'PED-' + Math.floor(100000+Math.random()*900000);
+    const orderItems = cart.map(item=>({ name:item.name, size:item.size, qty:item.qty, price:item.price }));
+    const orderTotal = cartTotal();
+
+    const orders = await loadOrders();
+    orders.push({
+      orderId,
+      createdAt: new Date().toISOString(),
+      name: shipping.name, phone: shipping.phone, cep: shipping.cep,
+      address: shipping.address, city: shipping.city,
+      items: orderItems, total: orderTotal,
+      paymentMethod: payMethod, paid: true
+    });
+    await persistOrders(orders);
+
+    document.getElementById('tkId').textContent = '#'+orderId;
+    const tkItems = document.getElementById('tkItems');
+    tkItems.innerHTML = orderItems.map(item=>`
+      <div class="tk-item-row">
+        <span>
+          <span class="name">${item.name}</span>
+          <span class="meta">Tamanho ${item.size} · qtd ${item.qty}</span>
+        </span>
+        <span>${money(item.price*item.qty)}</span>
+      </div>`).join('');
+    document.getElementById('tkTotal').textContent = money(orderTotal);
+
+    checkoutOverlay.classList.remove('open');
+    ticketOverlay.classList.add('open');
+
+    cart = [];
+    renderCart();
+    document.getElementById('coName').value='';
+    document.getElementById('coPhone').value='';
+    document.getElementById('coCep').value='';
+    document.getElementById('coAddress').value='';
+    document.getElementById('coCity').value='';
+  }
+  document.getElementById('closeTicketBtn').addEventListener('click', ()=>ticketOverlay.classList.remove('open'));
+  ticketOverlay.addEventListener('click', (e)=>{ if(e.target===ticketOverlay) ticketOverlay.classList.remove('open'); });
+})();
+</script>
+
+</body>
+</html>
